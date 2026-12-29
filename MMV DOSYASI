@@ -2,76 +2,174 @@ local u1 = "https" .. "://raw.githubusercontent" .. ".com/shlexware/Orion/main/s
 local OrionLib = loadstring(game:HttpGet(u1))()
 
 local Window = OrionLib:MakeWindow({
-    Name = "MMV Hub",
+    Name = "Ensar MMV Hub",
     HidePremium = false,
     SaveConfig = false,
-    ConfigFolder = "MMVHub"
+    ConfigFolder = "EnsarMMV"
 })
 
-local MainTab = Window:MakeTab({
-    Name = "Main",
+local CombatTab = Window:MakeTab({
+    Name = "Oyun & Troll",
     Icon = "rbxassetid://4483345998",
     PremiumOnly = false
 })
 
 local PlayerTab = Window:MakeTab({
-    Name = "Player",
+    Name = "Karakter & Gizlilik",
     Icon = "rbxassetid://4483345998",
     PremiumOnly = false
 })
 
-MainTab:AddButton({
-    Name = "Veltrix Hub",
-    Callback = function()
-        local u2 = "https://githubusercontent.com" .. "jeregent5477-dev/VeltrixHub/61e3ed18fdc6bb6db7787104a352467df1501191/mmv"
-        loadstring(game:HttpGet(u2))()
-    end    
+local AutoGun = false
+CombatTab:AddToggle({
+    Name = "Auto Grab Gun (Otomatik Silah Al)",
+    Default = false,
+    Callback = function(Value)
+        AutoGun = Value
+        task.spawn(function()
+            while AutoGun do
+                task.wait(0.2)
+                local gun = workspace:FindFirstChild("GunDrop", true)
+                local char = game.Players.LocalPlayer.Character
+                if gun and char and char:FindFirstChild("HumanoidRootPart") then
+                    local oldPos = char.HumanoidRootPart.CFrame
+                    char.HumanoidRootPart.CFrame = gun.CFrame
+                    task.wait(0.15)
+                    char.HumanoidRootPart.CFrame = oldPos
+                end
+            end
+        end)
+    end
 })
 
-MainTab:AddButton({
-    Name = "YARHM (Auto Gun & Fling)",
-    Callback = function()
-        local u3 = "https://mhi.im" .. "scr"
-        loadstring(game:HttpGet(u3, false))()
-    end    
+local FlingActive = false
+CombatTab:AddToggle({
+    Name = "Fling Touch (Dokunduğunu Uçur)",
+    Default = false,
+    Callback = function(Value)
+        FlingActive = Value
+        task.spawn(function()
+            while FlingActive do
+                task.wait()
+                local char = game.Players.LocalPlayer.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    hrp.AssemblyAngularVelocity = Vector3.new(0, 99999, 0)
+                end
+            end
+        end)
+    end
 })
 
-PlayerTab:AddButton({
-    Name = "Invisibility",
-    Callback = function()
-        local u4 = "https://rawscripts.net" .. "raw/Universal-Script-FE-Invisibility-20312"
-        loadstring(game:HttpGet(u4))()
-    end    
+local EspActive = false
+CombatTab:AddToggle({
+    Name = "Role ESP (Katil Kırmızı / Şerif Mavi)",
+    Default = false,
+    Callback = function(Value)
+        EspActive = Value
+        task.spawn(function()
+            while EspActive do
+                task.wait(0.5)
+                for _, plr in ipairs(game.Players:GetPlayers()) do
+                    if plr ~= game.Players.LocalPlayer and plr.Character then
+                        local hl = plr.Character:FindFirstChild("EnsarESP")
+                        if not hl then
+                            hl = Instance.new("Highlight")
+                            hl.Name = "EnsarESP"
+                            hl.Parent = plr.Character
+                        end
+                        local hasKnife = plr.Backpack:FindFirstChild("Knife") or plr.Character:FindFirstChild("Knife")
+                        local hasGun = plr.Backpack:FindFirstChild("Gun") or plr.Character:FindFirstChild("Gun")
+                        if hasKnife then
+                            hl.FillColor = Color3.fromRGB(255, 0, 0)
+                        elseif hasGun then
+                            hl.FillColor = Color3.fromRGB(0, 120, 255)
+                        else
+                            hl.FillColor = Color3.fromRGB(0, 255, 0)
+                        end
+                    end
+                end
+            end
+            if not EspActive then
+                for _, plr in ipairs(game.Players:GetPlayers()) do
+                    if plr.Character and plr.Character:FindFirstChild("EnsarESP") then
+                        plr.Character.EnsarESP:Destroy()
+                    end
+                end
+            end
+        end)
+    end
+})
+
+PlayerTab:AddToggle({
+    Name = "Görünmezlik (Invisibility)",
+    Default = false,
+    Callback = function(Value)
+        local char = game.Players.LocalPlayer.Character
+        if char then
+            for _, part in ipairs(char:GetDescendants()) do
+                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                    part.Transparency = Value and 1 or 0
+                elseif part:IsA("Decal") then
+                    part.Transparency = Value and 1 or 0
+                end
+            end
+        end
+    end
+})
+
+local Noclip = false
+PlayerTab:AddToggle({
+    Name = "Noclip (Duvarlardan Geç)",
+    Default = false,
+    Callback = function(Value)
+        Noclip = Value
+        task.spawn(function()
+            while Noclip do
+                task.wait()
+                local char = game.Players.LocalPlayer.Character
+                if char then
+                    for _, part in ipairs(char:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+            end
+        end)
+    end
 })
 
 PlayerTab:AddSlider({
-    Name = "WalkSpeed",
+    Name = "Yürüme Hızı (WalkSpeed)",
     Min = 16,
-    Max = 120,
+    Max = 150,
     Default = 16,
     Color = Color3.fromRGB(255, 255, 255),
     Increment = 1,
-    ValueName = "Speed",
+    ValueName = "Hız",
     Callback = function(Value)
-        if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
-            game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = Value
         end
-    end    
+    end
 })
 
 PlayerTab:AddSlider({
-    Name = "JumpPower",
+    Name = "Zıplama Gücü (JumpPower)",
     Min = 50,
-    Max = 200,
+    Max = 250,
     Default = 50,
     Color = Color3.fromRGB(255, 255, 255),
     Increment = 1,
-    ValueName = "Power",
+    ValueName = "Güç",
     Callback = function(Value)
-        if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
-            game.Players.LocalPlayer.Character.Humanoid.JumpPower = Value
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.JumpPower = Value
         end
-    end    
+    end
 })
 
 OrionLib:Init()
