@@ -1,4 +1,4 @@
-local u1 = "https://githubusercontent.com" .. "shlexware/Orion/main/source"
+local u1 = "https" .. "://raw.githubusercontent" .. ".com/shlexware/Orion/main/source"
 local OrionLib = loadstring(game:HttpGet(u1))()
 
 local Window = OrionLib:MakeWindow({
