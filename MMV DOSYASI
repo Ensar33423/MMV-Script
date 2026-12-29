@@ -1,0 +1,77 @@
+local u1 = "https://githubusercontent.com" .. "shlexware/Orion/main/source"
+local OrionLib = loadstring(game:HttpGet(u1))()
+
+local Window = OrionLib:MakeWindow({
+    Name = "MMV Hub",
+    HidePremium = false,
+    SaveConfig = false,
+    ConfigFolder = "MMVHub"
+})
+
+local MainTab = Window:MakeTab({
+    Name = "Main",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+local PlayerTab = Window:MakeTab({
+    Name = "Player",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+MainTab:AddButton({
+    Name = "Veltrix Hub",
+    Callback = function()
+        local u2 = "https://githubusercontent.com" .. "jeregent5477-dev/VeltrixHub/61e3ed18fdc6bb6db7787104a352467df1501191/mmv"
+        loadstring(game:HttpGet(u2))()
+    end    
+})
+
+MainTab:AddButton({
+    Name = "YARHM (Auto Gun & Fling)",
+    Callback = function()
+        local u3 = "https://mhi.im" .. "scr"
+        loadstring(game:HttpGet(u3, false))()
+    end    
+})
+
+PlayerTab:AddButton({
+    Name = "Invisibility",
+    Callback = function()
+        local u4 = "https://rawscripts.net" .. "raw/Universal-Script-FE-Invisibility-20312"
+        loadstring(game:HttpGet(u4))()
+    end    
+})
+
+PlayerTab:AddSlider({
+    Name = "WalkSpeed",
+    Min = 16,
+    Max = 120,
+    Default = 16,
+    Color = Color3.fromRGB(255, 255, 255),
+    Increment = 1,
+    ValueName = "Speed",
+    Callback = function(Value)
+        if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+            game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+        end
+    end    
+})
+
+PlayerTab:AddSlider({
+    Name = "JumpPower",
+    Min = 50,
+    Max = 200,
+    Default = 50,
+    Color = Color3.fromRGB(255, 255, 255),
+    Increment = 1,
+    ValueName = "Power",
+    Callback = function(Value)
+        if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+            game.Players.LocalPlayer.Character.Humanoid.JumpPower = Value
+        end
+    end    
+})
+
+OrionLib:Init()
